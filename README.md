@@ -62,14 +62,14 @@ hero-quant 是一个单机可部署的量化投研 Agent。输入一句自然语
 ```mermaid
 flowchart TD
     U["浏览器 · React 19 单页应用"]
-    A["API 层<br/>鉴权 · 租户限流 · 请求 ID"]
-    L["AgentLoop<br/>迭代上限 · token 预算 · 重试"]
+    A["API 层<br/>鉴权 · 限流 · 请求 ID"]
+    L["AgentLoop<br/>迭代上限 · 预算 · 重试"]
     M["LLM 网关<br/>OpenAI 兼容"]
-    T["工具注册表<br/>行情 · 回测 · 指标 · 相关性"]
+    T["工具注册表<br/>行情 · 回测 · 指标"]
     D["行情与投研数据"]
     G["Grounding<br/>证据校验"]
     X["trace.jsonl<br/>调用轨迹侧车"]
-    C["Checkpoint<br/>PostgreSQL / 内存"]
+    C["Checkpoint<br/>PG / 内存"]
 
     U -->|"REST / SSE / WebSocket"| A
     A --> L
@@ -91,7 +91,7 @@ flowchart TD
     P["PIT 校验<br/>weights_on ≤ price_date"]
     E["回测引擎<br/>换手计费 · 多标的权重"]
     K["绩效指标<br/>收益 · 回撤 · 夏普"]
-    O["产物<br/>positions.csv · metrics.json · tearsheet.html"]
+    O["产物<br/>持仓 CSV · 指标 JSON · 报告 HTML"]
 
     Q --> R --> P --> E --> K --> O
 ```
