@@ -130,6 +130,3 @@ docs/agent-module-guide.md
 - ✅ SSE 流式输出
 - ✅ 接口契约
 
----
-
-**【考拉搞AI】，带你全面进入 VibeCoding 的世界~**

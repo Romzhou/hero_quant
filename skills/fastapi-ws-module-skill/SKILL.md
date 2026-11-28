@@ -290,10 +290,6 @@ CREATE INDEX idx_friend_uid ON {prefix}_user_friend(uid, status);
 - 不在 SKILL.md 锁定版本号。
 - 不替用户提交 git。
 
----
-
-**【考拉搞AI】，带你全面进入 VibeCoding 的世界~**
-
 ## 触发关键词
 
 ```

@@ -415,10 +415,6 @@ app = FastAPI(lifespan=lifespan)
 - Langfuse/LangSmith 可观测性集成
 - 多 Worker 部署的 Redis MemoryStore 适配器
 
----
-
-**【考拉搞AI】，带你全面进入 VibeCoding 的世界~**
-
 ## 触发关键词
 
 ```
