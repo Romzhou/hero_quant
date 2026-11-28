@@ -22,6 +22,8 @@ tmp_mmd/
 docs/plans/
 docs/plans/**
 docs/plan/
+# local-only 过程记录（保留本地，不入库）
+/docs/production-readiness/
 # local logs / tmp
 forward-*.log
 forward-*.js
