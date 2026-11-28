@@ -105,7 +105,7 @@ def test_gc_archive_threshold(tmp_path):
     assert old_file.exists(), "dry_run must not move files"
     assert (tmp_path / "archive" / old_file.name).exists() is False
     # actually ensure archive not created effectively: old file still at original
-    # gc.log should be created (vibe does _append_gc_log)
+    # gc.log should be created by the runner
     assert (tmp_path / "gc.log").exists()
 
     # real run should archive old_low

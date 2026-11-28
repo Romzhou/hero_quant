@@ -4,7 +4,7 @@
 TOOL_REGISTRY 工具调度、GroundingLedger 价格校验、ContextManager 上下文压缩、
 TraceWriter 轨迹落盘、RetryPolicy 重试与 BudgetBreaker 预算熔断。
 
-关键设计决策：控制点设计参考 vibe-trading 项目；token 粗估按 ~4 字符/token（JSON 序列化长度 //4）；
+关键设计决策：控制点覆盖迭代上限、token 预算、截断与中止；token 粗估按 ~4 字符/token（JSON 序列化长度 //4）；
 只读工具并发执行且受 spec.timeoutMs 约束，写工具串行；重试/退避与错误收敛统一收口为 tool_error。
 """
 
