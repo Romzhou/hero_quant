@@ -1,7 +1,7 @@
 [project]
 name = "hero-quant"
 version = "0.3.0"
-description = "真英雄量化 - 极简投研 Agent (borrowed from Vibe-Trading)"
+description = "真英雄量化 - 单机可部署的量化投研 Agent"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
 license = {text = "MIT"}
@@ -50,7 +50,7 @@ vector = ["polars>=1.0"]
 dev = ["pytest>=7.0", "pytest-cov>=4.0", "ruff>=0.9", "black>=24.0", "fakeredis>=2.0", "cryptography>=41.0", "polars>=1.0"]
 
 [project.urls]
-Repository = "https://github.com/your-org/hero-quant"
+Repository = "https://github.com/Romzhou/hero_quant"
 
 [build-system]
 requires = ["setuptools"]
