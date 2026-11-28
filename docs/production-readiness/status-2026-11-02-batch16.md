@@ -12,7 +12,7 @@
 ## 1. 阶段 A：本地 PG 对齐
 
 **诊断（原文）**
-- 本地容器：`llm-pg` / `postgres:16-alpine` / `100.114.54.26:5432`
+- 本地容器：`llm-pg` / `postgres:16-alpine` / `192.0.2.10:5432`
 - skip 判断：`tests/conftest.py` 把未显式导出的 `HERO_*_DSN` 置空，PG 守卫（DSN→TCP 0.3s→connect 2s）失败即整族 skip
 - 解析顺序：`HERO_CHECKPOINT_DSN → HERO_PG_DSN → HERO_PG_HOST/USER/PASSWORD`（后者拼 `postgresql://user:pw@host:5432/heroquant`）
 - CI：`test.yml` / `ci.yml` 都带 `postgres` service（原 `postgres:16`，现改 `postgres:16-alpine`），DSN `postgresql://postgres:postgres@localhost:5432/hero_quant`

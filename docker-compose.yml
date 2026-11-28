@@ -1,8 +1,8 @@
 services:
   # ---------------------------------------------------------------------------
   # local-stack profile: 仅当显式 `--profile local-stack` 才启动。
-  # 默认部署复用宿主机上已有的 llm-pg / llm-redis（见 hero-quant.environment，
-  # 直连宿主 tailscale IP 100.114.54.26，不依赖 docker 网络），
+  # 默认部署复用宿主机上已有的 PostgreSQL / Redis（地址由 .env 的
+  # HERO_PG_HOST / HERO_REDIS_HOST 指定，不依赖 docker 网络），
   # 因此这里不再默认拉起第二套 PG/Redis；镜像 tag 固定为本地已缓存的 16-alpine，
   # 避免 compose 因 postgres:16 触发拉取。
   # ---------------------------------------------------------------------------
@@ -11,7 +11,7 @@ services:
     profiles: ["local-stack"]
     environment:
       POSTGRES_USER: heroquant
-      POSTGRES_PASSWORD: heroquant
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-dev-only}
       POSTGRES_DB: heroquant
     volumes:
       - pgdata:/var/lib/postgresql/data
@@ -107,18 +107,16 @@ services:
       - path: .env
         required: false
     environment:
-      # 默认部署复用宿主机上既有的 llm-pg / llm-redis，两者由别的 project 创建，
+      # 默认部署复用宿主机上已有的 PostgreSQL / Redis，两者由外部创建，
       # 不接入任何 docker 网络（外部网络 heroquant-shared 已废弃，见文件末尾
-      # networks 段），统一走宿主 tailscale IP 100.114.54.26 直连。
+      # networks 段），地址统一由 .env 的 HERO_PG_HOST / HERO_REDIS_HOST 指定。
       #
-      # 主机名口径（宿主与容器统一，2026-10-28 决策 D-1）：
-      #   - 容器内（docker compose up）：100.114.54.26
-      #   - 宿主机直跑（uvicorn hero_quant.api.server:app --port 8899）：100.114.54.26
-      #     两者同一个地址，不再有"容器内不可达"的分叉；容器经默认 bridge NAT
-      #     出网可达该 IP（已实测 5432/6379 通）。
-      #   - 100.114.54.26 是本机的 tailscale IP：换机器或 IP 变了，改这里 +
-      #     .env 的 HERO_*_DSN / HERO_REDIS_DSN 即可。
-      #   - 127.0.0.1:5432/6379 不通：llm-pg / llm-redis 只绑 tailscale IP。
+      # 主机名口径（宿主与容器统一）：
+      #   - 容器内（docker compose up）与宿主机直跑（uvicorn）读同一组变量；
+      #   - 容器经默认 bridge NAT 出网访问宿主地址，不再有"容器内不可达"的分叉；
+      #   - 换机器只需改 .env，无需改本文件。
+      #   - 若宿主 PG/Redis 只绑回环地址，容器内需改为宿主机可达地址
+      #     （Docker Desktop 用 host.docker.internal，Linux 用宿主机网卡 IP）。
       #
       # 口令不进仓库：由 .env 提供 HERO_PG_PASSWORD。库名 heroquant 与
       # scripts/init/001_schema.sql 建库目标一致。
@@ -132,11 +130,11 @@ services:
       #   HERO_VECTOR_DSN=postgresql://heroquant:heroquant@postgres:5432/heroquant
       #   HERO_REDIS_DSN=redis://redis:6379/0
       # 这里只写注释，不做双份配置。
-      HERO_PG_HOST: 100.114.54.26
-      HERO_CHECKPOINT_DSN: postgresql://${HERO_PG_USER:-llm}:${HERO_PG_PASSWORD:-}@100.114.54.26:5432/heroquant
-      HERO_BILLING_DSN: postgresql://${HERO_PG_USER:-llm}:${HERO_PG_PASSWORD:-}@100.114.54.26:5432/heroquant
-      HERO_VECTOR_DSN: postgresql://${HERO_PG_USER:-llm}:${HERO_PG_PASSWORD:-}@100.114.54.26:5432/heroquant
-      HERO_REDIS_DSN: redis://100.114.54.26:6379/0
+      HERO_PG_HOST: ${HERO_PG_HOST:-127.0.0.1}
+      HERO_CHECKPOINT_DSN: postgresql://${HERO_PG_USER:-llm}:${HERO_PG_PASSWORD:-}@${HERO_PG_HOST:-127.0.0.1}:5432/heroquant
+      HERO_BILLING_DSN: postgresql://${HERO_PG_USER:-llm}:${HERO_PG_PASSWORD:-}@${HERO_PG_HOST:-127.0.0.1}:5432/heroquant
+      HERO_VECTOR_DSN: postgresql://${HERO_PG_USER:-llm}:${HERO_PG_PASSWORD:-}@${HERO_PG_HOST:-127.0.0.1}:5432/heroquant
+      HERO_REDIS_DSN: redis://${HERO_REDIS_HOST:-127.0.0.1}:6379/0
       # 可选降级开关（经 .env/env_file 透传，不写即默认 false；网关见 settings.py
       # ready_cohere_fatal / billing_allow_memory）：
       #   HERO_READY_COHERE_FATAL=true → 缺 COHERE_API_KEY 时 /ready 判 degraded（默认只 warning）
@@ -146,7 +144,7 @@ services:
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318/v1/logs
     networks:
       # 只留 default：otel-collector 在同 project 内按服务名解析；PG/Redis 走
-      # 宿主 tailscale IP 直连，不需要额外的外部网络。
+      # .env 指定外部地址直连，不需要额外的外部网络。
       - default
     volumes:
       - hero-runs:/app/agent/runs
@@ -183,9 +181,8 @@ volumes:
 
 networks:
   # 本 project 自带网络（otel-collector 及 local-stack profile 的 postgres/redis
-  # 都在这里按服务名互相解析）。PG/Redis 不在任何 docker 网络里，走宿主
-  # tailscale IP 100.114.54.26 直连。
-  #
+  # 都在这里按服务名互相解析）。PG/Redis 不在任何 docker 网络里，地址由
+  # .env 的 HERO_PG_HOST / HERO_REDIS_HOST 指定。
   # 已移除（2026-10-28 决策 D-1）：外部网络 heroquant-shared。它要求新克隆先跑
   # scripts/init/setup-shared-network.sh，否则 compose 直接 network not found，
   # 违反 AGENTS §3「docker compose up --build 应可一条命令起来」。该脚本保留但

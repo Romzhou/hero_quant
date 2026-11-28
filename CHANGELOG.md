@@ -19,7 +19,7 @@ All notable changes to hero-quant are documented here. Format follows [Keep a Ch
 
 #### Changed
 - 回测产物默认真行情（`get_market_data(allow_synthetic=False)` + 显式 PIT 日期），合成 demo 需 `HERO_BACKTEST_DEMO=1`；缓存键 v3→v4。
-- docker compose 去掉 `heroquant-shared` 外部网络，容器直连宿主 `100.114.54.26`；新克隆 `docker compose up --build` 一条命令起全栈。
+- docker compose 去掉 `heroquant-shared` 外部网络，容器直连宿主 `192.0.2.10`；新克隆 `docker compose up --build` 一条命令起全栈。
 - CI 使用 Playwright 自带 chromium；`pytest -rs` 落盘 skip 原因，新增 "no PG guard skips" 断言。
 - 28 个源码字符串断言改为运行时行为断言或删除；源码/文档 `read_text` 断言点降至 55。
 
@@ -96,7 +96,7 @@ All notable changes to hero-quant are documented here. Format follows [Keep a Ch
 ## [0.1.0] - 2026-08-20
 
 ### Added
-- Initial thin-skeleton COE-quant kernel (Vibe-Trading 8 patterns, Docker 3-stage, `api/server.py:100` StaticFiles, `.dockerignore`, 44 tests green).
+- Initial thin-skeleton COE-quant kernel (AgentLoop 状态机等 8 项工程模式, Docker 3-stage, `api/server.py:100` StaticFiles, `.dockerignore`, 44 tests green).
 
 [0.3.0]: https://github.com/your-org/hero-quant/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/your-org/hero-quant/compare/v0.1.0...v0.2.0

@@ -22,7 +22,7 @@ pytestmark = pytest.mark.skipif(
     not _RLS_DSN,
     reason=(
         "RLS 实证需以非 superuser 角色真连 PG：未配置 HERO_RLS_TEST_DSN"
-        "（形如 postgresql://heroquant_app:<pw>@100.114.54.26:5432/heroquant），故 skip"
+        "（形如 postgresql://heroquant_app:<pw>@192.0.2.10:5432/heroquant），故 skip"
     ),
 )
 

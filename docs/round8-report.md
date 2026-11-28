@@ -10,7 +10,7 @@
 |---|---|---|---|
 | D / R8-1 | `bf137e6` | checkpoint 以 PG 为唯一真值… | 过期 checkpoint 不再回退 emulated；billing 跨进程真查库；新增非 superuser RLS 实证用例 |
 | D / R8-1 | `170be1e` | 回测产物默认只吃真行情… | `allow_synthetic=False` + 显式 PIT 日期；拿不到返回空指标 + `degraded(backtest:no_market_data)`；缓存键 v3 |
-| A / R8-2 | `336d9fb` | compose 去掉 heroquant-shared 外部网络… | 容器直连宿主 `100.114.54.26`；setup 脚本标 deprecated |
+| A / R8-2 | `336d9fb` | compose 去掉 heroquant-shared 外部网络… | 容器直连宿主 `192.0.2.10`；setup 脚本标 deprecated |
 | A / R8-2 | `4365017` | README 部署段去掉 setup-shared-network.sh… | 新克隆一条命令起全栈；`.env.example` DSN 主机同步 |
 | D / R8-1b | `a22f051` | 回测指标口径诚实化… | 响应新增 `sample/sharpe_basis/warnings`；<60 根 `sharpe=null`；无行情零样本；缓存键 v4 |
 | B / R8-3 | `96ae7c5` | 第一批断言清理… | 13 个冗余源码锁删除/改写；并发、caplog、inspect 行为化 |
@@ -39,7 +39,7 @@
 ### R8-2 可移植性（A 线）
 
 - `docker-compose.yml` 已无 `heroquant-shared` 网络引用（仅注释保留决策记录），`docker compose config --services` 输出 `hero-quant`、`otel-collector`。
-- 容器与宿主统一 `100.114.54.26`（tailscale IP）；换机器需改 `.env`。
+- 容器与宿主统一 `192.0.2.10`（宿主地址）；换机器需改 `.env`。
 - `scripts/init/setup-shared-network.sh` 保留但标 deprecated，README 不再引用。
 
 ### R8-3 测试真实性（B 线）

@@ -27,7 +27,7 @@
 ## 2. 本地开发环境规范
 
 - Python：仓库 `.venv`；worktree 内跑测试用 `PYTHONPATH=$PWD/src`。
-- PG/Redis：用现有 `llm-pg` / `llm-redis`（`100.114.54.26`）；测试需显式导出 DSN，conftest 默认中和 `.env`。
+- PG/Redis：用现有 `llm-pg` / `llm-redis`（`192.0.2.10`）；测试需显式导出 DSN，conftest 默认中和 `.env`。
 - Keycloak：**先不启动**，代码按标准 OIDC 写，用本地 JWKS fixture/mock 测；真联调放生产机。
 - Temporal：Phase 2 再引依赖；本机只写接口与 mock 测试。
 - 前端：`npm run test -- --run`、`npm run build`；e2e 用系统 Chrome。

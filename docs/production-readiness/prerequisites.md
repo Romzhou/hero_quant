@@ -60,7 +60,7 @@
 - 一个公网域名（如 `quant.example.com`）+ TLS 证书（Caddy 自动签发）。
 - 只暴露 80/443；PG/Redis/Keycloak 管理口 **不得**公网暴露。
 - 出网白名单：LLM provider、行情/数据源、对象存储、镜像仓库、企业 IM。
-- 如团队远程访问：VPN/零信任网关（当前 tailscale 仅适合开发）。
+- 如团队远程访问：VPN/零信任网关（当前 内网 仅适合开发）。
 
 ---
 

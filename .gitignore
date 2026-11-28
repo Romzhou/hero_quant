@@ -14,6 +14,10 @@ node_modules/
 frontend/dist/
 .mypy_cache/
 .ruff_cache/
+.hypothesis/
+# local-only 归档区：个人文档 / 评估产物 / 临时稿，只在本机保留
+/local/
+tmp_mmd/
 # local plans not for github
 docs/plans/
 docs/plans/**
@@ -28,11 +32,11 @@ tmp_*.log
 # frontend build info (local tsc artifacts)
 frontend/tsconfig.node.tsbuildinfo
 frontend/*.tsbuildinfo
-# interview / resume drafts (local only)
-面试基础对照表.md
+# local tool / editor state
+.codebuddy/
+.vscode/
 
-# local scan artifacts & docs drafts (not for commit)
-scan_resume_*.log
+# local scan artifacts (not for commit)
 scan_*.log
 all_findings.log
 filtered.log
@@ -50,8 +54,6 @@ docs/agentloop-deep-dive.md
 docs/aiohttp_tutorial.md
 docs/fastapi_tutorial.md
 docs/gil_coroutine_await_deep_dive.md
-docs/interview-prep-four-capabilities.md
-docs/interview-question-bank.md
 docs/learning-plan.md
 docs/project-evaluation*.md
 docs/python_*.md
@@ -60,13 +62,8 @@ scan_*.txt
 snippet.txt
 test_grouped.log
 tmp_tests_*.log
-*interview_defense_playbook.md
-*resume_v2_defensive.md
-*AI_Agent_*.md
 docs/loop_mindmap.html
 docs/retrieval_eval.md
-interview_100q*.md
-interview-*.md
 # runtime artifacts: memory db + external memory files, regenerated on every test run
 # 必须带前导斜杠：裸 data/ 会连带匹配 src/hero_quant/data/ 源码目录
 /data/

@@ -32,7 +32,7 @@ x-app: &app-base
     # 由 env 文件决定（production/staging/development）；缺省 production 是安全侧默认：
     # 非 development 时限流器不允许 fakeredis 回退（fail-closed）。
     HERO_ENV: ${HERO_ENV:-production}
-    # compose 内部主机名：与开发 compose 的 tailscale IP 口径隔离，
+    # compose 内部主机名：与开发 compose 的 宿主地址 口径隔离，
     # 只在这里覆盖，app 代码仍走 settings.py 单一网关。
     HERO_CHECKPOINT_DSN: ${HERO_DB_DSN:?HERO_DB_DSN required}
     HERO_BILLING_DSN: ${HERO_DB_DSN:?HERO_DB_DSN required}

@@ -5,7 +5,7 @@
 # setup-shared-network.sh — 把既有 llm-pg / llm-redis 接入 heroquant-shared 网络
 #
 # 废弃原因：docker-compose.yml 已移除 external 网络 heroquant-shared，hero-quant
-# 容器改为直连宿主 tailscale IP 100.114.54.26:5432/6379。外部网络方案要求新克隆
+# 容器改为直连宿主地址 192.0.2.10:5432/6379。外部网络方案要求新克隆
 # 先跑本脚本，否则 compose 直接 network not found，违反 AGENTS §3「docker compose
 # up --build 一条命令起来」。README 已不再引用本脚本，执行它对部署无副作用
 # （只是建一个没人用的网络），但也无必要。
@@ -23,14 +23,14 @@
 #   - 宿主机重启后 docker 网络仍在，但若容器被重建则同上。
 #
 # 用法（仅需回滚到旧网络方案时）：bash scripts/init/setup-shared-network.sh
-# 注意：现行口径是宿主与容器都用 100.114.54.26（本机 tailscale IP；换机器/IP 变了
+# 注意：现行口径是宿主与容器都用 192.0.2.10（宿主专用地址；换机器/IP 变了
 #       改 .env 与 docker-compose.yml）。127.0.0.1:5432/6379 不通。
 # ---------------------------------------------------------------------------
 set -euo pipefail
 
 if [ "${HERO_SETUP_SHARED_NETWORK_FORCE:-0}" != "1" ]; then
   echo "[skip] DEPRECATED：heroquant-shared 外部网络已废弃（2026-10-28 决策 D-1）。" >&2
-  echo "[skip] 现行部署直连宿主 tailscale IP 100.114.54.26，无需本网络。" >&2
+  echo "[skip] 现行部署直连宿主地址 192.0.2.10，无需本网络。" >&2
   echo "[skip] 确需回滚到旧容器名方案时：HERO_SETUP_SHARED_NETWORK_FORCE=1 bash $0" >&2
   exit 0
 fi
@@ -80,4 +80,4 @@ connect "${PG_CONTAINER}" "llm-pg"
 connect "${REDIS_CONTAINER}" "llm-redis"
 
 echo "[done] ${NETWORK} 就绪：容器内可用 llm-pg:5432 / llm-redis:6379"
-echo "[note] 该网络方案已 DEPRECATED，现行部署用 100.114.54.26（见文件头）"
+echo "[note] 该网络方案已 DEPRECATED，现行部署用 192.0.2.10（见文件头）"

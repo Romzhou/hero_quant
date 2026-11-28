@@ -2,7 +2,7 @@
 # Stage 1: Build frontend
 # ============================================================================
 FROM node:22-slim@sha256:6c74791e557ce11fc957704f6d4fe134a7bc8d6f5ca4403205b2966bd488f6b3 AS frontend-build
-# node:22-slim digest resolved 2026-07-28 (keep in sync with vibe-trading)
+# node:22-slim digest resolved 2026-07-28
 
 WORKDIR /app/frontend
 COPY frontend/package.json frontend/package-lock.json ./
@@ -61,7 +61,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
 # Runtime-only native libs. Keep minimal; these are weasyprint's deps (Pango/HarfBuzz/
-# Fontconfig/Cairo/gdk-pixbuf) per vibe-trading — optional for hero-quant PDF export
+# Fontconfig/Cairo/gdk-pixbuf) — optional for hero-quant PDF export
 # but harmless and keeps parity. fonts-dejavu-core gives non-blank PDFs. curl is
 # optional — healthcheck uses python urllib so no curl is required, but kept if you
 # switch to curl-based check.
