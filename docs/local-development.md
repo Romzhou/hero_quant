@@ -7,6 +7,19 @@ scripts/test_local.sh                # 全量（自动注入 PG DSN）
 scripts/test_local.sh -q -k queue    # 透传给 pytest
 ```
 
+Windows 用同逻辑的 PowerShell 入口，参数原样透传给 pytest：
+
+```powershell
+powershell -File scripts/test_local.ps1 -q
+powershell -File scripts/test_local.ps1 -q -k queue
+$env:PYTHON = "C:\path\to\python.exe"   # 可选：显式指定解释器
+```
+
+两个入口的解释器优先级都是 `PYTHON` > 仓库 `.venv` > 裸解释器。Windows 上必须落在装了
+`psycopg` 的仓库 `.venv\Scripts\python.exe` 上：若落到全局 `python`，`tests/conftest.py` 的
+PG 守卫 `pg_guard_reason()` 会因驱动不可导入而整族 skip。解析不出 DSN 时脚本 `exit 2`，
+不会静默降级。
+
 **不要**直接 `pytest -q`：本机/CI 的差异几乎都出在这一步。直接跑时 conftest 会**主动中和**
 `HERO_*_DSN` 环境变量（防 .env 把离线用例偷偷接到真库），于是 PG 族 82 条整族 skip，
 表现为"本地 90 skipped、CI 8 skipped"——本地绿不代表 CI 绿。
@@ -28,7 +41,7 @@ scripts/test_local.sh -q -k queue    # 透传给 pytest
 
 ```bash
 docker ps --format "table {{.Names}}	{{.Image}}	{{.Ports}}" | grep -i postgres
-# llm-pg   postgres:16-alpine   100.114.54.26:5432->5432/tcp
+# llm-pg   postgres:16-alpine   192.0.2.10:5432->5432/tcp
 ```
 
 - 本机：容器 `llm-pg`，镜像 **`postgres:16-alpine`**，库名 `heroquant`。

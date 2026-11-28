@@ -120,10 +120,10 @@ src/hero_quant/auth/middleware.py:    "/healthz",
 # 没有任何 health 路由注册
 $ grep -rn '@app\.\(get\|post\)("/health' src/     # 无命中
 
-# 真正的存活 / 就绪探针
+# 真正的存活 / 就绪探针（行号基线 a33c81a · 2026-11-02）
 $ grep -n '"/live"\|"/ready"' src/hero_quant/api/server.py
-1313:@app.get("/live")
-1811:@app.get("/ready")
+1381:@app.get("/live")
+1923:@app.get("/ready")
 ```
 
 也就是说 `DEFAULT_PUBLIC_PATHS`（`src/hero_quant/auth/middleware.py`）把 `/health`、

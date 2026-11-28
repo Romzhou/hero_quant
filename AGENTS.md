@@ -28,9 +28,9 @@
 - 新增工具/数据源必须注册表登记 + provenance 全链路透传，不得私开直调。
 
 ## 6. Fail-Closed（降级必须显式，不许假成功）
-- `_FakeLLM`（`server.py:1690-1707` 同步 `/v1/query`、`server.py:2088-2105` 流式 `/v1/query/stream`）与 checkpoint emulated 判定（`_is_emulated_saver(server.py:124)`；降级落点 `server.py:1825-1832`、`server.py:2010-2023`）必须在响应中置 `degraded:true + reason`，前端必须横幅提示。
+- `_FakeLLM`（`server.py:2205` 同步 `/v1/query`、`server.py:2710` 流式 `/v1/query/stream`）与 checkpoint emulated 判定（`_is_emulated_saver(server.py:124)`；降级落点 `server.py:2616-2637` 预判、`server.py:2865-2874` 流首事件、`server.py:2992-2995` 响应头）必须在响应中置 `degraded:true + reason`，前端必须横幅提示。
 - 行号随 `server.py` 改动漂移，引用前一律 `grep -n` 复核，禁止照抄本文或审计文档里的旧行号。
-- `checkpoint/postgres.py:246-248` 缺配 `raise` 与 `billing RLS` 拒绝必须透到 `/ready`，禁止 `except pass` 吞错；宽异常必须收窄 + `structlog` + 指标计数。
+- `checkpoint/postgres.py:288-290`（`_default_pg_dsn` 缺配 `raise`）与 `billing RLS` 拒绝必须透到 `/ready`，禁止 `except pass` 吞错；宽异常必须收窄 + `structlog` + 指标计数。
 
 ## 7. 风格（日志脱敏 + 行号依据）
 - 日志统一 `structlog`，含 `trace_id / ticket_id / dsn_host(脱敏) / error.code`；PII/API key 永不进日志。

@@ -1,6 +1,22 @@
 # Data 模块深挖（双源行情 + 注册表 + provenance）
 
-> 依据：`docs/recon.md` §1/§3（数据层）、`docs/issues.md` P3-3。行号为 2026-10-19 快照实测值。
+> 依据：`docs/recon.md` §1/§3（数据层）、`docs/issues.md` P3-3。**行号基线 a33c81a · 2026-11-02**。
+> §2 表内行号是 2026-10-19 旧快照，已整体漂移（`get_bars` 635→684 等），引用请用 §2.1。
+
+## 2.1 a33c81a 现行锚点（2026-11-02 实测）
+
+| 符号 | 现行行 |
+|---|---|
+| `_get_data_mode` / `_resolve_provenance` / `Provenance` / `MarketDataRegistry` | `registry.py:35 / 63 / 98 / 112` |
+| `register` / `_require_loader_unit` / `_provenance_adjust` | `145 / 424 / 439` |
+| `_compare_ohlcv_or_raise` / `_cross_source_check_bars` / `_cross_source_check` | `459 / 506 / 563` |
+| `_mark_synthetic_provenance` / `get_bars` | `545 / 684` |
+| `VALID_SOURCES`（16 源枚举） | `sources.py:6-23` |
+| `_make_registry`（**只有 2 个 loader**）/ `_get_shared_registry` | `tools/market_data.py:48 / 68` |
+| `_provenance_dict` / `get_market_data` / synthetic 回退 | `103 / 166 / 206-225` |
+| `check_bars` / `assert_quality` / `DataQualityError` | `data/quality.py:373 / 727 / 194` |
+| `PitParquetStore` / `as_of` / `PitStoreUnavailable` | `data/pit_store.py:135 / 335 / 83` |
+| `SnapshotStore` / 写快照时跑质量门 | `data/snapshot.py:287 / 245` |
 
 ## 1. 职责一句话
 
@@ -52,6 +68,12 @@
 | akshare 单位未确认 | TODO 悬置（`:108`），在确认前按当前单位透传 + provenance 标注，不得私自 `/100` | `akshare_loader.py`；P3-3 要求单测锁定一处清理一处 |
 | 合成/bench 路径 | 一律 `non-PIT` 披露（见 `docs/arch/quantlib.md` §5），数据层不伪装 PIT | `src/hero_quant/backtest/bench.py` |
 | 日线出口质量闸 | `MarketDataRegistry.get_bars` 返回前跑 `check_bars`，block 抛 `DataQualityError`（工具层结构化返回 `ok:False`，不落合成兜底）；synthetic / 分钟线 / 整批无 trade_date 显式写 `provenance.extra.quality_skipped` 后跳过；成功返回带 `pit.applied=False`（registry 未接 PIT，禁止下游默认拿到 PIT 数据） | `src/hero_quant/data/registry.py`、`src/hero_quant/tools/market_data.py` |
+
+> **⚠ 2026-11-02 核对：三道“数据闸”只有 provenance 真正在链上。**
+> 1. **16 源不是回退顺序**：`VALID_SOURCES` 是白名单枚举（`sources.py:6-23`），运行时 `_make_registry` 只注册 `TencentLoader` + `YahooLoader`（`tools/market_data.py:48-65`）。回退顺序 = loaders 列表顺序（`registry.py:689-695`），不是那 16 个名字。
+> 2. **质量门未接工具链**：`check_bars` 唯一调用方是 `data/snapshot.py:245`（写快照时），`registry.get_bars` 与 `get_market_data` 全程不跑质量门。
+> 3. **PIT 与快照库无生产调用方**：`PitParquetStore`（`pit_store.py:135`）与 `SnapshotStore`（`snapshot.py:287`）在 `src/` 内 0 引用（只有自身模块与 settings 注释）。`as_of` 的 `trade_date/knowable_at` 双过滤（`pit_store.py:371-388`）目前只在测试里被执行。
+> 4. **合成回退是默认开启**：`get_market_data(allow_synthetic=True)`（`market_data.py:171`）、`run_backtest(allow_synthetic=True)`（`tools/backtest.py:211`），与 docstring「仅显式 opt-in」矛盾——模型漏参时默认允许合成（仍有 `ok:False` + `provenance.source=synthetic` 标记）。回测 bundle 走的是显式 `False`（`server.py:3499`）。
 
 ## 6. 已知问题挂钩
 
