@@ -57,6 +57,47 @@ hero-quant 是一个单机可部署的量化投研 Agent。输入一句自然语
 
 ## 架构
 
+### 问答链路
+
+```mermaid
+flowchart TD
+    U["浏览器 · React 19 单页应用"]
+    A["API 层<br/>鉴权 · 租户限流 · 请求 ID"]
+    L["AgentLoop<br/>迭代上限 · token 预算 · 重试"]
+    M["LLM 网关<br/>OpenAI 兼容"]
+    T["工具注册表<br/>行情 · 回测 · 指标 · 相关性"]
+    D["行情与投研数据"]
+    G["Grounding<br/>证据校验"]
+    X["trace.jsonl<br/>调用轨迹侧车"]
+    C["Checkpoint<br/>PostgreSQL / 内存"]
+
+    U -->|"REST / SSE / WebSocket"| A
+    A --> L
+    L <--> M
+    L -->|"工具调用"| T
+    T --> D
+    L --> G
+    L --> X
+    L --> C
+    L -->|"流式事件"| U
+```
+
+### 回测链路
+
+```mermaid
+flowchart TD
+    Q["回测请求"]
+    R["数据源注册表<br/>Tencent · Yahoo"]
+    P["PIT 校验<br/>weights_on ≤ price_date"]
+    E["回测引擎<br/>换手计费 · 多标的权重"]
+    K["绩效指标<br/>收益 · 回撤 · 夏普"]
+    O["产物<br/>positions.csv · metrics.json · tearsheet.html"]
+
+    Q --> R --> P --> E --> K --> O
+```
+
+### 目录结构
+
 ```
 hero-quant/
 ├── src/hero_quant/
@@ -80,10 +121,7 @@ hero-quant/
 └── scripts/          # 评测、压测、部署辅助脚本
 ```
 
-两条主链路：
-
-- **问答链**：`api/server.py` → LLM 工厂 → `agent/loop.py` → 工具注册表 → trace 落盘 + WebSocket 推送。
-- **回测链**：`api/server.py` → 数据层 → 回测引擎 → 指标重算 → 静态产物（metrics / positions / tearsheet）。
+上图只画已接线的主路径；降级路径（无模型密钥、无 PostgreSQL、前端产物缺失）以响应中的 `degraded` 标记与 `/ready` 状态体现。
 
 ## 快速开始
 
